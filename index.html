@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JETPACK RACE — Futuristic Neon Racing</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-shell" class="game-shell">
+    <!-- Main Gameplay & Animated Menu Canvas -->
+    <canvas id="game-canvas" aria-label="Jetpack Race Game Canvas"></canvas>
+
+    <!-- Subtle Futuristic Scanline / Vignette Overlay -->
+    <div class="fx-vignette" aria-hidden="true"></div>
+
+    <!-- ==================== IN-GAME HUD ==================== -->
+    <header id="game-hud" class="hud hidden" aria-label="Game Heads Up Display">
+      <div class="hud-left">
+        <div class="hud-card hud-level-card">
+          <span class="hud-label">SECTOR</span>
+          <span id="hud-level" class="hud-value neon-cyan">LVL 01 · NEON CITY SPRINT</span>
+        </div>
+
+        <div class="hud-card hud-meters-card">
+          <div class="meter-group">
+            <div class="meter-header">
+              <span class="hud-label">JETPACK FUEL</span>
+              <span id="hud-fuel-pct" class="hud-subvalue">100%</span>
+            </div>
+            <div class="meter-track">
+              <div id="hud-fuel-bar" class="meter-fill fuel-fill" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <div class="meter-group">
+            <div class="meter-header">
+              <span class="hud-label">HULL SHIELD</span>
+              <span id="hud-shield-text" class="hud-subvalue">3 / 3</span>
+            </div>
+            <div id="hud-shield-pips" class="shield-pips">
+              <span class="shield-pip active"></span>
+              <span class="shield-pip active"></span>
+              <span class="shield-pip active"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="hud-card hud-distance-card">
+          <div class="meter-header">
+            <span class="hud-label">DISTANCE</span>
+            <span id="hud-distance" class="hud-value">0m / 1200m</span>
+          </div>
+          <div class="meter-track distance-track">
+            <div id="hud-distance-bar" class="meter-fill distance-fill" style="width: 0%"></div>
+            <span class="finish-flag-icon" title="Finish Line">🏁</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="hud-card hud-stat-card">
+          <span class="hud-label">SCORE</span>
+          <span id="hud-score" class="hud-value neon-orange">000000</span>
+        </div>
+        <div class="hud-card hud-stat-card">
+          <span class="hud-label">COINS</span>
+          <span id="hud-coins" class="hud-value coin-value">
+            <span class="coin-dot"></span>
+            <span id="hud-coins-count">0</span>
+          </span>
+        </div>
+        <button id="btn-pause" class="hud-pause-btn" type="button" title="Pause Game (Esc)" aria-label="Pause Game">
+          <span class="pause-bars"><span></span><span></span></span>
+          <span class="pause-text">PAUSE</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== MAIN MENU ==================== -->
+    <main id="screen-menu" class="overlay-screen active" aria-label="Main Menu">
+      <div class="menu-panel glass-panel">
+        <div class="brand-badge">PHASE 01 · NEON CIRCUIT EDITION</div>
+
+        <div class="logo-lockup">
+          <!-- Custom Futuristic Jetpack Emblem SVG -->
+          <svg class="logo-emblem" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="logoGrad1" x1="12" y1="12" x2="84" y2="84" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#00F0FF" />
+                <stop offset="50%" stop-color="#A855F7" />
+                <stop offset="100%" stop-color="#FF6B00" />
+              </linearGradient>
+              <linearGradient id="flameGrad" x1="48" y1="58" x2="48" y2="92" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFFFFF" />
+                <stop offset="35%" stop-color="#00F0FF" />
+                <stop offset="100%" stop-color="#FF6B00" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <circle cx="48" cy="48" r="44" stroke="url(#logoGrad1)" stroke-width="2.5" stroke-dasharray="10 6" opacity="0.7" />
+            <path d="M34 62 L28 86 L40 72 Z" fill="url(#flameGrad)" />
+            <path d="M62 62 L68 86 L56 72 Z" fill="url(#flameGrad)" />
+            <path d="M48 14 L64 34 L60 58 L36 58 L32 34 Z" fill="#131936" stroke="#00F0FF" stroke-width="2.5" stroke-linejoin="round" />
+            <rect x="24" y="34" width="10" height="24" rx="4" fill="#1E1B4B" stroke="#A855F7" stroke-width="2" />
+            <rect x="62" y="34" width="10" height="24" rx="4" fill="#1E1B4B" stroke="#A855F7" stroke-width="2" />
+            <path d="M40 28 C44 24 52 24 56 28 L54 38 L42 38 Z" fill="#00F0FF" opacity="0.88" />
+            <circle cx="48" cy="48" r="5" fill="#FF6B00" />
+          </svg>
+
+          <div class="title-stack">
+            <h1 class="game-title">
+              <span class="title-jetpack">JETPACK</span>
+              <span class="title-race">RACE</span>
+            </h1>
+            <p class="game-subtitle">HIGH-ALTITUDE NEON THRUSTER CHAMPIONSHIP</p>
+          </div>
+        </div>
+
+        <nav class="menu-actions" aria-label="Main Menu Navigation">
+          <button id="btn-play" class="cyber-btn cyber-btn-primary" type="button">
+            <span class="btn-glow"></span>
+            <span class="btn-icon">▶</span>
+            <span class="btn-label">PLAY LEVEL 1</span>
+            <span class="btn-tag">NEON CITY SPRINT</span>
+          </button>
+
+          <div class="menu-grid-btns">
+            <button id="btn-levels" class="cyber-btn cyber-btn-secondary" type="button">
+              <span class="btn-icon">◈</span>
+              <span class="btn-label">LEVEL SELECT</span>
+            </button>
+            <button id="btn-howto" class="cyber-btn cyber-btn-secondary" type="button">
+              <span class="btn-icon">?</span>
+              <span class="btn-label">HOW TO PLAY</span>
+            </button>
+            <button id="btn-settings" class="cyber-btn cyber-btn-secondary" type="button">
+              <span class="btn-icon">⚙</span>
+              <span class="btn-label">SETTINGS</span>
+            </button>
+          </div>
+        </nav>
+
+        <footer class="menu-footer">
+          <div class="stat-pill">
+            <span class="pill-label">BEST SCORE</span>
+            <span id="menu-best-score" class="pill-value neon-cyan">0</span>
+          </div>
+          <div class="stat-pill">
+            <span class="pill-label">TOTAL COINS</span>
+            <span id="menu-total-coins" class="pill-value neon-orange">0</span>
+          </div>
+          <div class="stat-pill">
+            <span class="pill-label">CAMPAIGN</span>
+            <span class="pill-value neon-purple">1 / 7 ACTIVE</span>
+          </div>
+        </footer>
+      </div>
+    </main>
+
+    <!-- ==================== LEVEL SELECT MODAL ==================== -->
+    <section id="screen-levels" class="overlay-screen hidden" aria-label="Level Selection">
+      <div class="modal-panel glass-panel wide-panel">
+        <div class="modal-header">
+          <div>
+            <span class="modal-kicker">7-STAGE CAMPAIGN ARCHITECTURE</span>
+            <h2 class="modal-title">SELECT RACING SECTOR</h2>
+          </div>
+          <button id="btn-levels-back" class="cyber-btn cyber-btn-ghost" type="button">← BACK</button>
+        </div>
+
+        <div id="levels-grid" class="levels-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== HOW TO PLAY MODAL ==================== -->
+    <section id="screen-howto" class="overlay-screen hidden" aria-label="How To Play">
+      <div class="modal-panel glass-panel">
+        <div class="modal-header">
+          <div>
+            <span class="modal-kicker">PILOT BRIEFING</span>
+            <h2 class="modal-title">FLIGHT CONTROLS &amp; RULES</h2>
+          </div>
+          <button id="btn-howto-back" class="cyber-btn cyber-btn-ghost" type="button">← BACK</button>
+        </div>
+
+        <div class="howto-grid">
+          <div class="howto-card">
+            <h3 class="howto-heading neon-cyan">FLIGHT CONTROLS</h3>
+            <ul class="key-list">
+              <li><kbd>W</kbd> / <kbd>↑</kbd> <span>Fly Upward (Anti-Grav Climb)</span></li>
+              <li><kbd>S</kbd> / <kbd>↓</kbd> <span>Move Downward (Rapid Dive)</span></li>
+              <li><kbd>A</kbd> / <kbd>←</kbd> <span>Move Left (Air Brake)</span></li>
+              <li><kbd>D</kbd> / <kbd>→</kbd> <span>Move Right (Forward Surge)</span></li>
+              <li><kbd>SPACE</kbd> <span>Jetpack Thrust (Power Climb + Boost)</span></li>
+              <li><kbd>ESC</kbd> <span>Pause / Resume Race</span></li>
+            </ul>
+          </div>
+
+          <div class="howto-card">
+            <h3 class="howto-heading neon-orange">RACE OBJECTIVES</h3>
+            <ul class="rules-list">
+              <li><strong>Dodge Obstacles:</strong> Evade laser gates, patrol drones, and energy pylons. Your hull absorbs up to 3 hits.</li>
+              <li><strong>Collect Energy Coins:</strong> Grab glowing coins for <strong>+100 pts</strong> (plus streak combos) and <strong>+14% jetpack fuel</strong>.</li>
+              <li><strong>Manage Fuel:</strong> Spacebar thrust burns jetpack fuel; release to recharge automatically.</li>
+              <li><strong>Cross the Finish Line:</strong> Reach <strong>1200m</strong> to clear Neon City Sprint and earn speed &amp; hull bonuses.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="modal-actions-end">
+          <button id="btn-howto-play" class="cyber-btn cyber-btn-primary compact-btn" type="button">▶ LAUNCH LEVEL 1</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SETTINGS MODAL ==================== -->
+    <section id="screen-settings" class="overlay-screen hidden" aria-label="Settings">
+      <div class="modal-panel glass-panel narrow-panel">
+        <div class="modal-header">
+          <div>
+            <span class="modal-kicker">SYSTEM CONFIGURATION</span>
+            <h2 class="modal-title">AUDIO &amp; VISUAL SETTINGS</h2>
+          </div>
+          <button id="btn-settings-back" class="cyber-btn cyber-btn-ghost" type="button">← BACK</button>
+        </div>
+
+        <div class="settings-list">
+          <label class="setting-row" for="toggle-mute">
+            <div>
+              <div class="setting-name">Mute Sound Effects</div>
+              <div class="setting-desc">Silence thruster, coin, collision, and UI synth audio</div>
+            </div>
+            <input id="toggle-mute" class="cyber-switch" type="checkbox" />
+          </label>
+
+          <label class="setting-row" for="range-volume">
+            <div>
+              <div class="setting-name">Master Volume</div>
+              <div class="setting-desc">Adjust Web Audio synthesizer output level</div>
+            </div>
+            <div class="range-wrap">
+              <input id="range-volume" type="range" min="0" max="100" value="70" />
+              <span id="volume-label" class="range-val">70%</span>
+            </div>
+          </label>
+
+          <label class="setting-row" for="toggle-shake">
+            <div>
+              <div class="setting-name">Camera Shake &amp; Boost FX</div>
+              <div class="setting-desc">Dynamic impact vibration and high-speed particle bursts</div>
+            </div>
+            <input id="toggle-shake" class="cyber-switch" type="checkbox" checked />
+          </label>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-name">Reset Career Records</div>
+              <div class="setting-desc">Clear saved best score and collected coin totals</div>
+            </div>
+            <button id="btn-reset-save" class="cyber-btn cyber-btn-danger compact-btn" type="button">RESET DATA</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAUSE OVERLAY ==================== -->
+    <section id="screen-pause" class="overlay-screen hidden" aria-label="Game Paused">
+      <div class="modal-panel glass-panel narrow-panel center-panel">
+        <span class="modal-kicker neon-purple">FLIGHT SUSPENDED</span>
+        <h2 class="modal-title">RACE PAUSED</h2>
+        <p id="pause-progress" class="overlay-subtext">Distance: 0m / 1200m</p>
+
+        <div class="vertical-actions">
+          <button id="btn-resume" class="cyber-btn cyber-btn-primary" type="button">▶ RESUME RACE</button>
+          <button id="btn-pause-restart" class="cyber-btn cyber-btn-secondary" type="button">↻ RESTART LEVEL</button>
+          <button id="btn-pause-settings" class="cyber-btn cyber-btn-secondary" type="button">⚙ SETTINGS</button>
+          <button id="btn-pause-menu" class="cyber-btn cyber-btn-ghost" type="button">⌂ MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VICTORY OVERLAY ==================== -->
+    <section id="screen-victory" class="overlay-screen hidden" aria-label="Level Complete">
+      <div class="modal-panel glass-panel narrow-panel center-panel victory-panel">
+        <span class="modal-kicker neon-cyan">SECTOR CLEARED</span>
+        <h2 class="modal-title victory-title">VICTORY!</h2>
+        <p id="victory-subtitle" class="overlay-subtext">Neon City Sprint Completed</p>
+
+        <div class="results-grid">
+          <div class="result-box">
+            <span class="result-label">FINAL SCORE</span>
+            <span id="victory-score" class="result-value neon-orange">0</span>
+          </div>
+          <div class="result-box">
+            <span class="result-label">COINS</span>
+            <span id="victory-coins" class="result-value neon-cyan">0</span>
+          </div>
+          <div class="result-box">
+            <span class="result-label">TIME</span>
+            <span id="victory-time" class="result-value">0.0s</span>
+          </div>
+          <div class="result-box">
+            <span class="result-label">BEST SCORE</span>
+            <span id="victory-best" class="result-value neon-purple">0</span>
+          </div>
+        </div>
+
+        <div class="vertical-actions">
+          <button id="btn-victory-restart" class="cyber-btn cyber-btn-primary" type="button">↻ RACE AGAIN</button>
+          <button id="btn-victory-levels" class="cyber-btn cyber-btn-secondary" type="button">◈ CAMPAIGN LEVELS</button>
+          <button id="btn-victory-menu" class="cyber-btn cyber-btn-ghost" type="button">⌂ MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== GAME OVER OVERLAY ==================== -->
+    <section id="screen-gameover" class="overlay-screen hidden" aria-label="Game Over">
+      <div class="modal-panel glass-panel narrow-panel center-panel gameover-panel">
+        <span class="modal-kicker neon-orange">HULL CRITICAL</span>
+        <h2 class="modal-title gameover-title">SYSTEM FAILURE</h2>
+        <p id="gameover-reason" class="overlay-subtext">Jetpack hull integrity depleted</p>
+
+        <div class="results-grid">
+          <div class="result-box">
+            <span class="result-label">DISTANCE</span>
+            <span id="gameover-distance" class="result-value neon-cyan">0m</span>
+          </div>
+          <div class="result-box">
+            <span class="result-label">SCORE</span>
+            <span id="gameover-score" class="result-value neon-orange">0</span>
+          </div>
+          <div class="result-box">
+            <span class="result-label">COINS</span>
+            <span id="gameover-coins" class="result-value">0</span>
+          </div>
+          <div class="result-box">
+            <span class="result-label">BEST</span>
+            <span id="gameover-best" class="result-value neon-purple">0</span>
+          </div>
+        </div>
+
+        <div class="vertical-actions">
+          <button id="btn-gameover-restart" class="cyber-btn cyber-btn-primary" type="button">↻ RETRY LEVEL</button>
+          <button id="btn-gameover-menu" class="cyber-btn cyber-btn-ghost" type="button">⌂ MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modular Vanilla JavaScript -->
+  <script defer src="src/effects.js"></script>
+  <script defer src="src/levels.js"></script>
+  <script defer src="src/player.js"></script>
+  <script defer src="src/main.js"></script>
+</body>
+</html>
