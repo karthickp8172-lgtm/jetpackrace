@@ -15,7 +15,7 @@
     <div class="fx-vignette" aria-hidden="true"></div>
 
     <!-- ==================== IN-GAME HUD ==================== -->
-    <header id="game-hud" class="hud hidden" aria-label="Game Heads Up Display">
+    <header id="game-hud" class="hud hud-hidden" aria-label="Game Heads Up Display">
       <div class="hud-left">
         <div class="hud-card hud-level-card">
           <span class="hud-label">SECTOR</span>
@@ -79,35 +79,57 @@
       </div>
     </header>
 
+    <!-- ==================== LAUNCH TRANSITION BANNER ==================== -->
+    <div id="launch-banner" class="launch-banner" aria-live="polite" aria-hidden="true">
+      <div class="launch-banner-inner">
+        <span class="launch-kicker">THRUSTERS ONLINE</span>
+        <span id="launch-sector-name" class="launch-title">LVL 01 · NEON CITY SPRINT</span>
+      </div>
+    </div>
+
+    <!-- ==================== MOBILE TOUCH CONTROLS ==================== -->
+    <div id="touch-controls" class="touch-controls hidden" aria-label="Touch Flight Controls">
+      <button id="btn-touch-up" class="touch-btn" type="button" aria-label="Fly Up">▲ UP</button>
+      <button id="btn-touch-thrust" class="touch-btn touch-btn-thrust" type="button" aria-label="Jetpack Thrust">⚡ THRUST</button>
+      <button id="btn-touch-down" class="touch-btn" type="button" aria-label="Dive Down">▼ DOWN</button>
+    </div>
+
     <!-- ==================== MAIN MENU ==================== -->
     <main id="screen-menu" class="overlay-screen active" aria-label="Main Menu">
       <div class="menu-panel glass-panel">
-        <div class="brand-badge">PHASE 01 · NEON CIRCUIT EDITION</div>
+        <div class="menu-topline">
+          <div class="brand-badge">PHASE 02 · ARCADE EDITION</div>
+          <div class="telemetry-pill"><span class="pulse-dot"></span> SYSTEMS READY</div>
+        </div>
 
         <div class="logo-lockup">
-          <!-- Custom Futuristic Jetpack Emblem SVG -->
-          <svg class="logo-emblem" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <defs>
-              <linearGradient id="logoGrad1" x1="12" y1="12" x2="84" y2="84" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#00F0FF" />
-                <stop offset="50%" stop-color="#A855F7" />
-                <stop offset="100%" stop-color="#FF6B00" />
-              </linearGradient>
-              <linearGradient id="flameGrad" x1="48" y1="58" x2="48" y2="92" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#FFFFFF" />
-                <stop offset="35%" stop-color="#00F0FF" />
-                <stop offset="100%" stop-color="#FF6B00" stop-opacity="0" />
-              </linearGradient>
-            </defs>
-            <circle cx="48" cy="48" r="44" stroke="url(#logoGrad1)" stroke-width="2.5" stroke-dasharray="10 6" opacity="0.7" />
-            <path d="M34 62 L28 86 L40 72 Z" fill="url(#flameGrad)" />
-            <path d="M62 62 L68 86 L56 72 Z" fill="url(#flameGrad)" />
-            <path d="M48 14 L64 34 L60 58 L36 58 L32 34 Z" fill="#131936" stroke="#00F0FF" stroke-width="2.5" stroke-linejoin="round" />
-            <rect x="24" y="34" width="10" height="24" rx="4" fill="#1E1B4B" stroke="#A855F7" stroke-width="2" />
-            <rect x="62" y="34" width="10" height="24" rx="4" fill="#1E1B4B" stroke="#A855F7" stroke-width="2" />
-            <path d="M40 28 C44 24 52 24 56 28 L54 38 L42 38 Z" fill="#00F0FF" opacity="0.88" />
-            <circle cx="48" cy="48" r="5" fill="#FF6B00" />
-          </svg>
+          <!-- Custom Futuristic Arcade Jetpack Emblem SVG -->
+          <div class="logo-emblem-wrap" aria-hidden="true">
+            <div class="logo-halo"></div>
+            <svg class="logo-emblem" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="logoGrad1" x1="12" y1="12" x2="84" y2="84" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#00F0FF" />
+                  <stop offset="50%" stop-color="#A855F7" />
+                  <stop offset="100%" stop-color="#FF6B00" />
+                </linearGradient>
+                <linearGradient id="flameGrad" x1="48" y1="58" x2="48" y2="94" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFFFFF" />
+                  <stop offset="35%" stop-color="#00F0FF" />
+                  <stop offset="100%" stop-color="#FF6B00" stop-opacity="0" />
+                </linearGradient>
+              </defs>
+              <circle class="emblem-ring-outer" cx="48" cy="48" r="44" stroke="url(#logoGrad1)" stroke-width="2.5" stroke-dasharray="10 6" opacity="0.8" />
+              <circle cx="48" cy="48" r="36" stroke="#00F0FF" stroke-width="1" opacity="0.3" />
+              <path class="emblem-flame-left" d="M34 62 L28 88 L40 72 Z" fill="url(#flameGrad)" />
+              <path class="emblem-flame-right" d="M62 62 L68 88 L56 72 Z" fill="url(#flameGrad)" />
+              <path d="M48 14 L64 34 L60 58 L36 58 L32 34 Z" fill="#131936" stroke="#00F0FF" stroke-width="2.5" stroke-linejoin="round" />
+              <rect x="24" y="34" width="10" height="24" rx="4" fill="#1E1B4B" stroke="#A855F7" stroke-width="2" />
+              <rect x="62" y="34" width="10" height="24" rx="4" fill="#1E1B4B" stroke="#A855F7" stroke-width="2" />
+              <path d="M40 28 C44 24 52 24 56 28 L54 38 L42 38 Z" fill="#00F0FF" opacity="0.92" />
+              <circle cx="48" cy="48" r="5" fill="#FF6B00" />
+            </svg>
+          </div>
 
           <div class="title-stack">
             <h1 class="game-title">
@@ -122,8 +144,8 @@
           <button id="btn-play" class="cyber-btn cyber-btn-primary" type="button">
             <span class="btn-glow"></span>
             <span class="btn-icon">▶</span>
-            <span class="btn-label">PLAY LEVEL 1</span>
-            <span class="btn-tag">NEON CITY SPRINT</span>
+            <span class="btn-label">PLAY GAME</span>
+            <span class="btn-tag">LVL 01 · NEON CITY SPRINT</span>
           </button>
 
           <div class="menu-grid-btns">
@@ -133,7 +155,7 @@
             </button>
             <button id="btn-howto" class="cyber-btn cyber-btn-secondary" type="button">
               <span class="btn-icon">?</span>
-              <span class="btn-label">HOW TO PLAY</span>
+              <span class="btn-label">INSTRUCTIONS</span>
             </button>
             <button id="btn-settings" class="cyber-btn cyber-btn-secondary" type="button">
               <span class="btn-icon">⚙</span>
@@ -153,7 +175,7 @@
           </div>
           <div class="stat-pill">
             <span class="pill-label">CAMPAIGN</span>
-            <span class="pill-value neon-purple">1 / 7 ACTIVE</span>
+            <span class="pill-value neon-purple">1 / 7 UNLOCKED</span>
           </div>
         </footer>
       </div>
@@ -170,6 +192,11 @@
           <button id="btn-levels-back" class="cyber-btn cyber-btn-ghost" type="button">← BACK</button>
         </div>
 
+        <div id="levels-status-bar" class="levels-status-bar">
+          <span>CAMPAIGN PROGRESS: <strong class="neon-cyan">1 / 7 SECTORS ACTIVE</strong></span>
+          <span id="levels-hint" class="levels-hint">Select Sector 01 to launch race</span>
+        </div>
+
         <div id="levels-grid" class="levels-grid"></div>
       </div>
     </section>
@@ -180,7 +207,7 @@
         <div class="modal-header">
           <div>
             <span class="modal-kicker">PILOT BRIEFING</span>
-            <h2 class="modal-title">FLIGHT CONTROLS &amp; RULES</h2>
+            <h2 class="modal-title">INSTRUCTIONS &amp; CONTROLS</h2>
           </div>
           <button id="btn-howto-back" class="cyber-btn cyber-btn-ghost" type="button">← BACK</button>
         </div>

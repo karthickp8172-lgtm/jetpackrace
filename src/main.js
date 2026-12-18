@@ -83,6 +83,11 @@ window.JetpackRace = window.JetpackRace || {};
       };
 
       this.hud = document.getElementById('game-hud');
+      this.touchControls = document.getElementById('touch-controls');
+      this.launchBanner = document.getElementById('launch-banner');
+      this.launchSectorName = document.getElementById('launch-sector-name');
+      this._launchTimer = null;
+
       this.hudRefs = {
         level: document.getElementById('hud-level'),
         fuelPct: document.getElementById('hud-fuel-pct'),
@@ -170,17 +175,23 @@ window.JetpackRace = window.JetpackRace || {};
 
     _renderCampaignLevels() {
       const grid = document.getElementById('levels-grid');
+      const hint = document.getElementById('levels-hint');
       grid.innerHTML = '';
 
       for (const lvl of JR.CAMPAIGN_LEVELS) {
         const card = document.createElement('article');
         card.className = `level-card ${lvl.playable ? 'unlocked' : 'locked'}`;
 
+        const accent = document.createElement('div');
+        accent.className = 'level-accent-bar';
+        accent.style.background = `linear-gradient(90deg, ${lvl.palette.primary}, ${lvl.palette.accent})`;
+
         const top = document.createElement('div');
         top.className = 'level-card-top';
 
         const num = document.createElement('span');
         num.className = 'level-num';
+        num.style.color = lvl.palette.primary;
         num.textContent = lvl.code;
 
         const badge = document.createElement('span');
@@ -215,10 +226,15 @@ window.JetpackRace = window.JetpackRace || {};
           });
         } else {
           actionBtn.textContent = `🔒 LOCKED (${lvl.statusLabel})`;
-          actionBtn.disabled = true;
+          actionBtn.addEventListener('click', () => {
+            this.callbacks.onClickSound();
+            if (hint) {
+              hint.textContent = `${lvl.name} unlocks in ${lvl.statusLabel} — Sector 01 is ready to race!`;
+            }
+          });
         }
 
-        card.append(top, title, desc, meta, actionBtn);
+        card.append(accent, top, title, desc, meta, actionBtn);
         grid.appendChild(card);
       }
     }
@@ -252,7 +268,20 @@ window.JetpackRace = window.JetpackRace || {};
     }
 
     setHudVisible(visible) {
-      this.hud.classList.toggle('hidden', !visible);
+      this.hud.classList.toggle('hud-hidden', !visible);
+      if (this.touchControls) {
+        this.touchControls.classList.toggle('hidden', !visible);
+      }
+    }
+
+    showLaunchBanner(level) {
+      if (!this.launchBanner || !this.launchSectorName) return;
+      this.launchSectorName.textContent = `LVL 0${level.id} · ${level.name.toUpperCase()}`;
+      this.launchBanner.classList.add('show');
+      if (this._launchTimer) clearTimeout(this._launchTimer);
+      this._launchTimer = setTimeout(() => {
+        this.launchBanner.classList.remove('show');
+      }, 1100);
     }
 
     updateHud(state) {
@@ -434,7 +463,31 @@ window.JetpackRace = window.JetpackRace || {};
 
       window.addEventListener('keyup', (e) => updateKey(e.code, false, e));
 
-      // Pointer/touch support for jetpack thrust on touchscreens or mouse play
+      // Pointer/touch support for jetpack thrust and mobile flight buttons
+      const bindTouchHold = (btnId, inputKey) => {
+        const btn = document.getElementById(btnId);
+        if (!btn) return;
+        const setHold = (active, e) => {
+          if (e) e.stopPropagation();
+          if (this.state === GAME_STATES.PLAYING) {
+            if (active) this.audio.ensureContext();
+            this.input[inputKey] = active;
+            btn.classList.toggle('pressed', active);
+          } else {
+            this.input[inputKey] = false;
+            btn.classList.remove('pressed');
+          }
+        };
+        btn.addEventListener('pointerdown', (e) => setHold(true, e));
+        btn.addEventListener('pointerup', (e) => setHold(false, e));
+        btn.addEventListener('pointerleave', (e) => setHold(false, e));
+        btn.addEventListener('pointercancel', (e) => setHold(false, e));
+      };
+
+      bindTouchHold('btn-touch-up', 'up');
+      bindTouchHold('btn-touch-thrust', 'space');
+      bindTouchHold('btn-touch-down', 'down');
+
       this.canvas.addEventListener('pointerdown', () => {
         if (this.state === GAME_STATES.PLAYING) {
           this.audio.ensureContext();
@@ -491,6 +544,7 @@ window.JetpackRace = window.JetpackRace || {};
       this.state = GAME_STATES.PLAYING;
       this.ui.hideAllScreens();
       this.ui.setHudVisible(true);
+      this.ui.showLaunchBanner(level);
       this._syncHud();
     }
 
